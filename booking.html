@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book a Room - Grand Horizon Hotel</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+</head>
+<body class="booking-page">
+
+  <!-- NAVBAR -->
+  <nav class="navbar dark-nav">
+    <div class="logo">🏨 Grand Horizon</div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <span id="user-name-display" class="user-badge"></span>
+      <a href="login.html" class="btn-nav" id="logout-btn" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <h1>Book Your Room</h1>
+    <p>Fill in the details below and confirm your reservation</p>
+  </div>
+
+  <div class="booking-container">
+
+    <!-- ROOM SELECTION -->
+    <div class="room-select-grid">
+      <h2>Select a Room</h2>
+      <div class="rooms-grid small">
+
+        <div class="room-card selectable" onclick="selectRoom(this, 'single', 2500)">
+          <div class="room-img" style="background-image: url('https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400')"></div>
+          <div class="room-info">
+            <h3>Standard Single</h3>
+            <span class="price">₹2,500 / night</span>
+          </div>
+          <div class="select-badge">✓ Selected</div>
+        </div>
+
+        <div class="room-card selectable" onclick="selectRoom(this, 'double', 4500)">
+          <div class="room-img" style="background-image: url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=400')"></div>
+          <div class="room-info">
+            <h3>Deluxe Double</h3>
+            <span class="price">₹4,500 / night</span>
+          </div>
+          <div class="select-badge">✓ Selected</div>
+        </div>
+
+        <div class="room-card selectable" onclick="selectRoom(this, 'suite', 9500)">
+          <div class="room-img" style="background-image: url('https://images.unsplash.com/photo-1590490360182-c33d57733427?w=400')"></div>
+          <div class="room-info">
+            <h3>Luxury Suite</h3>
+            <span class="price">₹9,500 / night</span>
+          </div>
+          <div class="select-badge">✓ Selected</div>
+        </div>
+
+        <div class="room-card selectable" onclick="selectRoom(this, 'family', 6500)">
+          <div class="room-img" style="background-image: url('https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=400')"></div>
+          <div class="room-info">
+            <h3>Family Room</h3>
+            <span class="price">₹6,500 / night</span>
+          </div>
+          <div class="select-badge">✓ Selected</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BOOKING FORM -->
+    <div class="booking-form-box">
+      <h2>Your Details</h2>
+
+      <div id="booking-success" class="success-msg" style="display:none;"></div>
+      <div id="booking-error" class="error-msg" style="display:none;"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="cust-name" placeholder="Rahul Patil"/>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="cust-email" placeholder="rahul@email.com"/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="cust-phone" placeholder="+91 98765 43210"/>
+        </div>
+        <div class="form-group">
+          <label>Number of Guests</label>
+          <input type="number" id="cust-guests" placeholder="1" min="1" max="6"/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Check-in Date</label>
+          <input type="date" id="check-in" onchange="calculatePrice()"/>
+        </div>
+        <div class="form-group">
+          <label>Check-out Date</label>
+          <input type="date" id="check-out" onchange="calculatePrice()"/>
+        </div>
+      </div>
+
+      <div class="price-summary" id="price-summary" style="display:none;">
+        <h3>Price Summary</h3>
+        <div class="price-row">
+          <span>Room Type:</span>
+          <span id="summary-room">-</span>
+        </div>
+        <div class="price-row">
+          <span>Nights:</span>
+          <span id="summary-nights">-</span>
+        </div>
+        <div class="price-row">
+          <span>Price per night:</span>
+          <span id="summary-price-night">-</span>
+        </div>
+        <div class="price-row total">
+          <span>Total Amount:</span>
+          <span id="summary-total">-</span>
+        </div>
+      </div>
+
+      <button class="btn-primary full-width" onclick="submitBooking()">Confirm Booking</button>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Check login
+    const role = localStorage.getItem('loggedInRole');
+    const userName = localStorage.getItem('loggedInUser');
+    if (!role) { window.location.href = 'login.html'; }
+    if (role === 'manager') { window.location.href = 'admin.html'; }
+    document.getElementById('user-name-display').textContent = '👤 ' + (userName || '');
+
+    let selectedRoomType = '';
+    let selectedRoomPrice = 0;
+
+    function selectRoom(el, type, price) {
+      document.querySelectorAll('.room-card.selectable').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedRoomType = type;
+      selectedRoomPrice = price;
+      calculatePrice();
+    }
+
+    function calculatePrice() {
+      const checkIn = document.getElementById('check-in').value;
+      const checkOut = document.getElementById('check-out').value;
+      const summary = document.getElementById('price-summary');
+      if (!selectedRoomType || !checkIn || !checkOut) return;
+
+      const nights = Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000*60*60*24));
+      if (nights <= 0) return;
+
+      const total = nights * selectedRoomPrice;
+      document.getElementById('summary-room').textContent = selectedRoomType.charAt(0).toUpperCase() + selectedRoomType.slice(1);
+      document.getElementById('summary-nights').textContent = nights;
+      document.getElementById('summary-price-night').textContent = '₹' + selectedRoomPrice.toLocaleString();
+      document.getElementById('summary-total').textContent = '₹' + total.toLocaleString();
+      summary.style.display = 'block';
+    }
+
+    function submitBooking() {
+      const name = document.getElementById('cust-name').value.trim();
+      const email = document.getElementById('cust-email').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const checkIn = document.getElementById('check-in').value;
+      const checkOut = document.getElementById('check-out').value;
+      const errEl = document.getElementById('booking-error');
+      const succEl = document.getElementById('booking-success');
+
+      if (!name || !email || !phone || !checkIn || !checkOut || !selectedRoomType) {
+        errEl.style.display = 'block';
+        errEl.textContent = 'Please fill all fields and select a room.';
+        succEl.style.display = 'none';
+        return;
+      }
+
+      // Save booking to localStorage (in real project → PHP + MySQL)
+      const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+      const booking = {
+        id: Date.now(),
+        name, email, phone,
+        roomType: selectedRoomType,
+        pricePerNight: selectedRoomPrice,
+        checkIn, checkOut,
+        status: 'Confirmed',
+        bookedOn: new Date().toLocaleDateString()
+      };
+      bookings.push(booking);
+      localStorage.setItem('bookings', JSON.stringify(bookings));
+
+      succEl.style.display = 'block';
+      succEl.innerHTML = `✅ Booking confirmed for <strong>${name}</strong>! Room: ${selectedRoomType}, Check-in: ${checkIn}`;
+      errEl.style.display = 'none';
+
+      // Reset form
+      document.getElementById('cust-name').value = '';
+      document.getElementById('cust-email').value = '';
+      document.getElementById('cust-phone').value = '';
+      document.getElementById('check-in').value = '';
+      document.getElementById('check-out').value = '';
+      document.querySelectorAll('.room-card.selectable').forEach(c => c.classList.remove('selected'));
+      selectedRoomType = ''; selectedRoomPrice = 0;
+      document.getElementById('price-summary').style.display = 'none';
+    }
+
+    function logout() {
+      localStorage.removeItem('loggedInRole');
+      localStorage.removeItem('loggedInUser');
+    }
+  </script>
+</body>
+</html>

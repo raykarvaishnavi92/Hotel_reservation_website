@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - Grand Horizon Hotel</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+</head>
+<body class="login-page">
+
+  <div class="login-wrapper">
+    <div class="login-left">
+      <div class="login-brand">
+        <h1>🏨 Grand Horizon</h1>
+        <p>Your luxury escape awaits</p>
+      </div>
+    </div>
+
+    <div class="login-right">
+      <div class="login-box">
+        <h2>Welcome Back</h2>
+        <p class="login-sub">Login to your account</p>
+
+        <div id="error-msg" class="error-msg" style="display:none;"></div>
+
+        <div class="tab-group">
+          <button class="tab-btn active" onclick="switchTab('customer')">Customer</button>
+          <button class="tab-btn" onclick="switchTab('manager')">Manager</button>
+        </div>
+
+        <div class="form-group">
+          <label>Email / Username</label>
+          <input type="text" id="username" placeholder="Enter your email"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Enter your password"/>
+        </div>
+
+        <button class="btn-primary full-width" onclick="handleLogin()">Login</button>
+
+        <p class="register-link">New customer? <a href="register.html">Register here</a></p>
+
+        <div class="demo-box">
+          <p><strong>Demo Credentials:</strong></p>
+          <p>Customer: customer@hotel.com / pass123</p>
+          <p>Manager: manager@hotel.com / admin123</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let currentRole = 'customer';
+    function switchTab(role) {
+      currentRole = role;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    function handleLogin() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const errEl = document.getElementById('error-msg');
+
+      if (!username || !password) {
+        errEl.style.display = 'block';
+        errEl.textContent = 'Please enter both email and password.';
+        return;
+      }
+
+      // Demo login logic (replace with PHP backend call in real project)
+      const users = {
+        customer: { email: 'customer@hotel.com', pass: 'pass123', name: 'Rahul Patil' },
+        manager: { email: 'manager@hotel.com', pass: 'admin123', name: 'Manager Sharma' }
+      };
+
+      const user = users[currentRole];
+      if (username === user.email && password === user.pass) {
+        localStorage.setItem('loggedInRole', currentRole);
+        localStorage.setItem('loggedInUser', user.name);
+        if (currentRole === 'manager') {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = 'booking.html';
+        }
+      } else {
+        errEl.style.display = 'block';
+        errEl.textContent = 'Invalid email or password. Please try again.';
+      }
+    }
+  </script>
+</body>
+</html>
